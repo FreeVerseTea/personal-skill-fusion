@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+.pytest_cache/
+node_modules/
+*.zip
+*.bundle
+*.log
+*.local.json
+.local/
+reports/
+skill-backups/
+.DS_Store
