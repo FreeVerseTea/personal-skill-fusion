@@ -1,50 +1,64 @@
-# Personal Skill Fusion · 个人技能融合助手
+# Personal Skill Fusion
 
-**让 AI 帮你比较同类 Skill，由你选主干并确认合并。**
+[English](README.en.md) · [给 AI 的入口](SKILL.md) · [使用示例](examples/baseline.md) · [MIT 许可](LICENSE)
 
-两份技能八成一样，该留谁的结构？Personal Skill Fusion 会拿同一个任务比较它们的触发条件、实际产物和使用边界。它保留你选定的主干，把另一份真正更强的能力放到合适的场景。你可以继续使用熟悉的旧名字。
+**当两份 Skill 大部分相同、各有一招更好用时，帮你把常用的那份升级好。**
 
-**A local-first AI skill for comparing and merging overlapping agent skills.** Show the trade-offs, let the user choose a baseline and authorize this merge, then bring over only the capabilities that earn their place. Python 3.10+, standard library, offline inspection.
+Personal Skill Fusion 本身就是一份 Skill。它让 AI 先找本地旧版，解释两份技能各自擅长什么、合并会改变什么。你选主干并确认后，AI 才开始融合。共性只写一遍，专项能力按场景调用，熟悉的旧名字也可以保留。
 
-## 让 AI 使用
+适合已有个人模板、经常试用 GitHub 新技能，或同时维护多个 AI 客户端的人。配套脚本使用 Python 3.10+ 标准库，可在本地离线检查。
 
-将整个仓库交给能读取本地文件的 AI，或把仓库地址发给支持读取 Git 仓库的助手。下面这段可以直接复制。
+## 它会怎样帮你选
 
-> 请阅读仓库根目录的 SKILL.md，把 personal-skill-fusion 用于本次 Skill 比较。只读查看两份来源和本地已有版本，列出共同点、独有能力、冲突和旧调用影响。推荐主干，并等我选定主干、明确确认本次合并。确认后按任务吸收互补能力，实测共性、单项和组合效果，给出恢复办法。
+假设 A 擅长中文校对，B 擅长标题和表格排版。你平时更常校稿，也有习惯的交付模板。
 
-> Read SKILL.md at the repository root. Compare these two skills read-only, show the trade-offs, and ask me to choose a baseline and confirm this merge. Wait for both decisions before creating a merged candidate. Test the common case, each specialty in isolation and their combination.
+| 你的要求 | 选 A 作主干后，应该看到的结果 |
+| --- | --- |
+| 只校对 | 改正错字，保留原样式。 |
+| 只排版 | 使用 B 的版式能力，原文逐字保留。 |
+| 校对并排版 | 先定稿再排版，交付一份结果和一份摘要。 |
 
-## 一个例子
+如果选 B，原来的模板入口和版式偏好可以沿用，A 只在涉及校对时介入。如果两份技能分别负责不同产物，也可以继续独立。详见 [主干选择案例](examples/baseline.md) 和 [HyperFrames 实测案例](examples/hyperframes.md)。
 
-同一份文档，A 擅长校对，B 擅长版式。若你选 A，校对约定沿用 A。只做排版时调用 B 的样式能力，原文不变。两者都需要时先定稿后排版。两个来源都有的读写逻辑只保留一份。详见 [带选择和验收的示例](examples/baseline.md)。
+## 交给 AI 试一次
 
-如果一个入口已经转交给另一个，或两个技能各自交付不同产物，助手可以建议直接保留。相同内容在不同客户端也可能都有调用者。
+把本目录或可访问的仓库地址交给支持读取文件的助手，附上两份待比较的技能。可以直接复制这段话：
 
-## 安装与试用
+> 请先阅读仓库根目录的 SKILL.md，用 personal-skill-fusion 比较我指定的两份技能。先只读列出共同点、独有能力、冲突、建议舍弃的规则和旧调用影响。推荐主干并解释理由，等我选主干、确认此次合并。未确认前停在比较结果。
 
-仓库根目录即技能目录。下载或克隆后保留目录名 personal-skill-fusion。首次使用可把 SKILL.md、agents、scripts 和 references 一起复制到 ~/.codex/skills/personal-skill-fusion/。已有同名版本时先做比较。其他支持 SKILL.md 的助手可以直接阅读入口，按宿主约定使用自己的安装目录。Python 工具只在本机读取指定内容，原代码需先审查。
+只说“选 A”时，助手还会等你确认是否合并。你也可以在看过差异后一次说清楚“以 A 为主干，确认按这份取舍合并”。来源发生变化时需要重新核对。
+
+## 本地快速体验
+
+下载并解压整个项目，进入名为 `personal-skill-fusion` 的根目录。将以下命令中的 `python` 换成你本机的 Python 3.10+ 命令即可。两条命令都可以在未安装 Skill 时运行。
 
 ~~~sh
-python -B -X utf8 scripts/scan.py --plugins --groups
-python -B -X utf8 scripts/review.py --plan OLD NEW
-python -B -X utf8 scripts/callers.py old-name SKILLS_ROOT
-python -B -X utf8 -m unittest discover -s tests -v
+python -B -X utf8 scripts/scan.py .
+python -B -X utf8 scripts/review.py --validate .
 ~~~
 
-OLD 和 NEW 替换为两个技能目录。SKILLS_ROOT 替换为允许检查的目录。第一条按同名和完整资源指纹聚类。第二条只打印来源和文件变化，不会选择主干。Agent 负责阅读内容、解释能力差异、询问用户并如实记录选择。核对和恢复命令见 [操作说明](references/operations.md)。
+第一条列出仓库中的技能，第二条检查入口、目录名和资源指纹。要比较自己的两份技能，把下面的 `OLD` 和 `NEW` 换成两个包含 `SKILL.md` 的本地目录。
 
-| 想了解什么 | 打开哪里 |
-| --- | --- |
-| AI 收到请求时遵循的规则 | [SKILL.md](SKILL.md) |
-| 重复、互补、能力覆盖与旧入口 | [能力取舍](references/merge.md) |
-| 扫描与文件差异 | [scan.py](scripts/scan.py) · [compare.py](scripts/compare.py) |
-| 差异预览、主干与确认记录 | [proposal.py](scripts/proposal.py) · [review.py](scripts/review.py) |
-| 引用检查和新技能框架 | [callers.py](scripts/callers.py) · [scaffold.py](scripts/scaffold.py) |
-| 产物验收与预演、备份、恢复 | [同题评估](references/evaluation.md) · [switch.py](scripts/switch.py) |
-| 同主题下多个专项协作 | [HyperFrames 案例](examples/hyperframes.md) |
+~~~sh
+python -B -X utf8 scripts/compare.py OLD NEW --diff
+python -B -X utf8 scripts/review.py --plan OLD NEW
+~~~
 
-## 适用范围
+`--plan` 将来源、文件差异和待选字段打印到终端。主干和同意记录初始为空。脚本能检查记录是否齐全、来源文件是否变化。对能力的判断和对用户真实意愿的核实由执行助手负责。
 
-适用于合并和维护 Skill 目录。普通应用代码仓库、Git 历史和数据库迁移需要各自的合并机制。脚本能检查来源版本、记录完整性和测试状态。能力判断、用户授权和实测真实性由人和执行助手负责。切换工具默认预演，仅支持 Codex 已安装的同名个人目录。其他应用和托管插件按各自管理方式处理。
+## 安装与使用范围
 
-本机报告含路径与实测内容，留在仓库外。首次发布前确认许可、可见范围和版本来源，参见 [发布说明](references/release.md)。
+Codex 首次安装可将 `SKILL.md`、`agents/`、`references/`、`scripts/`、`LICENSE` 和 `THIRD_PARTY_NOTICES.md` 一起复制到 `~/.codex/skills/personal-skill-fusion/`。已设置 `CODEX_HOME` 时用对应目录。已有同名版本请先比较。刷新技能列表后可点名 `$personal-skill-fusion`。其他支持 Skill 的助手按宿主约定放置目录，也可直接读取 [SKILL.md](SKILL.md)。
+
+- **找重复**　[scan.py](scripts/scan.py) 按名称和文件指纹找副本。[compare.py](scripts/compare.py) 对比正文和配套资源。[callers.py](scripts/callers.py) 定位可能受影响的旧名引用。跨应用副本、兼容入口和仅缓存的插件分别核对。
+- **选取能力**　参考 [能力取舍](references/merge.md)。AI 判断哪些规则适合就地保留、哪些按需读取，决定冲突时各自负责的范围。对照代码见 [proposal.py](scripts/proposal.py) 和 [review.py](scripts/review.py)。
+- **验证与恢复**　用同一组输入覆盖共性、双方专项、组合、冲突和跳过场景。切换默认预演，仅支持 Codex 已安装的同名个人技能。正式切换前备份并校验。详见 [同题验收](references/evaluation.md)、[操作与回滚](references/operations.md) 和 [switch.py](scripts/switch.py)。
+- **新建技能**　[scaffold.py](scripts/scaffold.py) 可生成带示例评测的初始目录。
+
+## 隐私、贡献与许可
+
+比较工具在本机读取指定目录。报告和文本差异可能包含本机路径、私有规则和业务素材，公开前请脱敏。安装或执行候选脚本前另行审查。支持的对象是 Skill 目录，普通应用代码的 Git 合并需使用相应开发工具。
+
+欢迎提交可复现的误判和边界用例。见 [贡献指南](CONTRIBUTING.md) 和 [发布检查](references/release.md)。
+
+项目采用 [MIT License](LICENSE)。分发时保留版权与许可声明。项目参考了 `consolidate-skills` 的重复分类和旧名兼容设计，出处和原许可见 [第三方声明](THIRD_PARTY_NOTICES.md)。通过本工具处理的第三方技能各自沿用原有许可。

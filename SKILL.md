@@ -1,5 +1,6 @@
 ---
 name: personal-skill-fusion
+license: MIT
 description: "盘点本地 Skill、比较新版、识别重复、合并互补能力或搭建技能框架。收到第三方 Skill、新目录或安装包时先查本地旧版。每次融合前先列差异，等用户选主干并确认合并。Use for skill audits, merge skills, consolidate overlapping skills, dedupe skills, upgrades and scaffolding."
 ---
 
