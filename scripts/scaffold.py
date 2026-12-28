@@ -17,8 +17,8 @@ def create(parent, name, description):
     desc = json.dumps(description, ensure_ascii=False)
     (root / "SKILL.md").write_text(
         f"---\nname: {name}\ndescription: {desc}\n---\n\n# {name}\n\n"
-        "## 工作流程\n\n[TODO 写清输入、步骤、产物和验收方式]\n\n"
-        "## 边界与恢复\n\n[TODO 写清跳过条件、异常和恢复方式]\n", encoding="utf-8")
+        "## 目标与默认偏好\n\n[TODO 写清要交付的结果、可调整的偏好和验收依据]\n\n"
+        "## 何时切换或跳过\n\n[TODO 按场景说明需要的专项、保护范围和恢复方式]\n", encoding="utf-8")
     (root / "agents/openai.yaml").write_text(
         f'interface:\n  display_name: "{name}"\n  short_description: {desc}\n'
         f'  default_prompt: "使用 $' + name + ' 处理当前请求。"\n', encoding="utf-8")

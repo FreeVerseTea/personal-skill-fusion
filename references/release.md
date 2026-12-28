@@ -25,3 +25,5 @@ git archive --format=zip --prefix=personal-skill-fusion/ --output=../personal-sk
 ~~~
 
 如需公开允许他人复制、修改与分发，请由作者决定许可条款。
+
+发布前再从空目录解压并复跑测试。明确由人批准合并、Agent 判断能力、脚本核对报告的各自边界。仓库地址确定后把实际地址加入 README 的使用示例，供其他 AI 查阅。外部来源的脚本、文档和许可单独复核，公开包不附带私人合并记录与第三方原件。

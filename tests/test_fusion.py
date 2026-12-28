@@ -10,6 +10,8 @@ import io
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from compare import compare
+from callers import mentions
+from proposal import propose, verify_choice
 from review import check, prepare
 from scaffold import create
 from scan import groups, inventory
@@ -32,13 +34,70 @@ class Trials(unittest.TestCase):
                 "---\nname: demo\ndescription: >\n  文档\n  检查\n---\n# Demo\n", encoding="utf-8")
             (folder / "icon.bin").write_bytes(b"\0" + folder.parent.name.encode())
         self.file = self.root / "review.json"
-        self.report = prepare(self.old, self.new, self.fused)
+        self.plan = propose(self.old, self.new)
+        self.plan.update(baseline="old", differences="Different icon", consent="Use A as baseline and merge")
+        self.report = prepare(self.old, self.new, self.fused, self.plan)
         self.report.update(decision="merge", reason="preserve icon")
         for case in self.report["cases"]:
             case.update(input=case["kind"], expect="fixture output")
             for result in case["results"].values():
                 result.update(status="pass", evidence="fixture")
         self.file.write_text(json.dumps(self.report), encoding="utf-8")
+
+    def test_read_only_choice(self):
+        before = [fingerprint(x) for x in (self.old, self.new)]
+        plan = propose(self.old, self.new)
+        self.assertFalse(plan["baseline"])
+        self.assertFalse(plan["consent"])
+        self.assertEqual([fingerprint(x) for x in (self.old, self.new)], before)
+        self.assertIn("icon.bin", plan["files"]["changed"])
+        with self.assertRaises(ValueError):
+            propose(self.old, self.old)
+
+    def test_consent_and_selection_are_independent(self):
+        for key in ("consent", "baseline", "differences"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                prepare(self.old, self.new, self.fused, dict(self.plan, **{key: " "}))
+        with self.assertRaises(ValueError):
+            prepare(self.old, self.new, self.fused, dict(self.plan, baseline="unsure"))
+
+    def test_choose_new_as_baseline(self):
+        choice = dict(self.plan, baseline="new", consent="Use B as baseline and merge")
+        result = prepare(self.old, self.new, self.fused, choice)
+        self.assertEqual(result["approval"]["baseline"], "new")
+        self.assertEqual(result["roots"]["old"], str(self.old))
+
+    def test_reject_unconfirmed_install(self):
+        original = fingerprint(self.old)
+        self.report.pop("approval")
+        self.file.write_text(json.dumps(self.report))
+        with self.assertRaises(ValueError):
+            switch(self.home, self.file, apply=True)
+        self.assertEqual(fingerprint(self.old), original)
+        self.assertFalse((self.home / "skill-backups").exists())
+
+    def test_sources_bound_to_choice(self):
+        with self.assertRaises(ValueError):
+            verify_choice(self.plan, self.new, self.old)
+        (self.new / "notes.md").write_text("changed")
+        with self.assertRaises(ValueError):
+            prepare(self.old, self.new, self.fused, self.plan)
+
+    def test_combination_needs_its_own_evidence(self):
+        required = {"normal", "old_only", "new_only", "combined"}
+        self.assertTrue(required <= {c["kind"] for c in self.report["cases"]})
+        for kind in required:
+            partial = dict(self.report, cases=[case for case in self.report["cases"] if case["kind"] != kind])
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                check(partial)
+
+    def test_old_name_calls(self):
+        entry = self.root / "AGENTS.md"
+        entry.write_text("$old-name\n/old-name\n../old-name/SKILL.md\nold-name-extra\n", encoding="utf8")
+        hits = list(mentions("old-name", [entry, self.root]))
+        self.assertEqual([h["line"] for h in hits], [1, 2, 3])
+        self.assertTrue(all(set(h) == {"file", "line"} for h in hits))
+        self.assertFalse(list(mentions("other", [self.root])))
 
     def test_framework(self):
         self.assertEqual(validate(ROOT)["name"], "personal-skill-fusion")

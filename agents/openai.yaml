@@ -1,4 +1,4 @@
 interface:
   display_name: "个人技能融合"
-  short_description: "扫描技能库，核对版本和资源差异，同题实测后择优合并并验证恢复"
-  default_prompt: "用 $personal-skill-fusion 扫描本地旧技能，对比候选版本，同题验证后再按授权融合。"
+  short_description: "先列差异，由你选主干并确认本次合并，按场景吸收强项，实测旧调用与恢复"
+  default_prompt: "用 $personal-skill-fusion 比较本地技能，等我选择主干并确认合并，再按场景吸收强项。"
